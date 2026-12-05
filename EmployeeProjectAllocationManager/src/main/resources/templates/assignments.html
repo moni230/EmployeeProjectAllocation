@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Assignments')}"></head>
+<body>
+<header th:replace="~{fragments :: navigation}"></header>
+<main class="page-shell">
+    <div th:replace="~{fragments :: flashMessages}"></div>
+    <section class="page-heading">
+        <div>
+            <p class="eyebrow">Allocation</p>
+            <h1>Project assignments</h1>
+            <p class="intro">Find unassigned employees by skill and manage each project's current team.</p>
+        </div>
+    </section>
+
+    <section class="section-block search-panel">
+        <h2>Select a project</h2>
+        <form th:action="@{/assignments}" method="get" class="inline-form project-picker">
+            <label for="projectId">Project</label>
+            <select id="projectId" name="projectId" required>
+                <option value="" disabled th:selected="${selectedProject == null}">Choose a project</option>
+                <option th:each="project : ${projects}" th:value="${project.id}"
+                        th:text="${project.projectName}" th:selected="${selectedProjectId != null and project.id == selectedProjectId}"></option>
+            </select>
+            <button class="button" type="submit">Open project</button>
+        </form>
+        <p class="empty-note" th:if="${projects.isEmpty()}">Add a project before assigning employees.</p>
+
+        <div th:if="${selectedProject != null}" class="project-requirements">
+            <span class="subtle">Required skills</span>
+            <span th:text="${selectedProject.requiredSkills}"></span>
+        </div>
+
+        <form th:if="${selectedProject != null}" th:action="@{/assignments}" method="get" class="inline-form skill-search">
+            <input type="hidden" name="projectId" th:value="${selectedProject.id}">
+            <label for="skill">Search unassigned employees by skill</label>
+            <input id="skill" type="text" name="skill" th:value="${skill}" placeholder="java" required>
+            <button class="button" type="submit">Search</button>
+        </form>
+    </section>
+
+    <section class="section-block" th:if="${selectedProject != null and searchPerformed}">
+        <div class="section-title-row">
+            <h2>Matching unassigned employees</h2>
+            <span class="subtle">Skill matches are case-insensitive and comma-separated.</span>
+        </div>
+        <div class="table-wrap" th:if="${matchingEmployees != null and !matchingEmployees.isEmpty()}">
+            <table>
+                <thead><tr><th>Name</th><th>Email</th><th>Designation</th><th>Skills</th><th></th></tr></thead>
+                <tbody>
+                <tr th:each="employee : ${matchingEmployees}">
+                    <td class="strong" th:text="${employee.name}"></td>
+                    <td th:text="${employee.email}"></td>
+                    <td th:text="${employee.designation}"></td>
+                    <td th:text="${employee.skills}"></td>
+                    <td>
+                        <form th:action="@{/assignments/assign}" method="post">
+                            <input type="hidden" name="employeeId" th:value="${employee.id}">
+                            <input type="hidden" name="projectId" th:value="${selectedProject.id}">
+                            <button class="button button-small" type="submit">Assign</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="empty-state" th:if="${matchingEmployees == null or matchingEmployees.isEmpty()}">No unassigned employees have that skill.</p>
+    </section>
+
+    <section class="section-block" th:if="${selectedProject != null}">
+        <div class="section-title-row">
+            <div>
+                <h2 th:text="|Assigned to ${selectedProject.projectName}|">Assigned employees</h2>
+                <p class="subtle">Employees can have one active project at a time.</p>
+            </div>
+            <span class="subtle" th:text="${assignedEmployees.size()} + ' assigned'"></span>
+        </div>
+        <div class="table-wrap" th:if="${!assignedEmployees.isEmpty()}">
+            <table>
+                <thead><tr><th>Name</th><th>Email</th><th>Designation</th><th>Skills</th><th>Assigned</th><th></th></tr></thead>
+                <tbody>
+                <tr th:each="assignment : ${assignedEmployees}">
+                    <td class="strong" th:text="${assignment.employee.name}"></td>
+                    <td th:text="${assignment.employee.email}"></td>
+                    <td th:text="${assignment.employee.designation}"></td>
+                    <td th:text="${assignment.employee.skills}"></td>
+                    <td th:text="${assignment.assignedAt}"></td>
+                    <td>
+                        <form th:action="@{/assignments/unassign}" method="post">
+                            <input type="hidden" name="assignmentId" th:value="${assignment.id}">
+                            <input type="hidden" name="projectId" th:value="${selectedProject.id}">
+                            <button class="text-button danger-text" type="submit">Unassign</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="empty-state" th:if="${assignedEmployees.isEmpty()}">No employees are assigned to this project yet.</p>
+    </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(${pageTitle})}"></head>
+<body>
+<header th:replace="~{fragments :: navigation}"></header>
+<main class="page-shell narrow-shell">
+    <div th:replace="~{fragments :: flashMessages}"></div>
+    <a class="back-link" th:href="@{/employees}">← Back to employees</a>
+    <section class="form-section">
+        <p class="eyebrow">Employee directory</p>
+        <h1 th:text="${pageTitle}">Add employee</h1>
+        <form th:action="@{/employees/save}" th:object="${employee}" method="post" class="stacked-form">
+            <input type="hidden" th:field="*{id}">
+            <label for="name">Name</label>
+            <input id="name" type="text" th:field="*{name}" autocomplete="name" required>
+            <small class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></small>
+
+            <label for="email">Email</label>
+            <input id="email" type="email" th:field="*{email}" autocomplete="email" required>
+            <small class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></small>
+
+            <label for="designation">Designation</label>
+            <input id="designation" type="text" th:field="*{designation}" required>
+            <small class="field-error" th:if="${#fields.hasErrors('designation')}" th:errors="*{designation}"></small>
+
+            <label for="skills">Skills</label>
+            <input id="skills" type="text" th:field="*{skills}" placeholder="Java, Spring Boot, MySQL" required>
+            <small class="help-text">Enter skills as comma-separated values.</small>
+            <small class="field-error" th:if="${#fields.hasErrors('skills')}" th:errors="*{skills}"></small>
+
+            <div class="form-actions">
+                <button class="button" type="submit">Save employee</button>
+                <a class="button button-light" th:href="@{/employees}">Cancel</a>
+            </div>
+        </form>
+    </section>
+</main>
+</body>
+</html>

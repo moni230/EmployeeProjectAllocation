@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(pageTitle)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${pageTitle} + ' · Employee Project Allocation Manager'">Employee Project Allocation Manager</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<header th:fragment="navigation" class="site-header">
+    <a class="brand" th:href="@{/employees}">Employee Manager</a>
+    <nav aria-label="Main navigation">
+        <a th:href="@{/employees}">Employees</a>
+        <a th:href="@{/projects}">Projects</a>
+        <a th:href="@{/assignments}">Assignments</a>
+    </nav>
+</header>
+<div th:fragment="flashMessages" class="messages" aria-live="polite">
+    <p th:if="${successMessage}" class="message success" th:text="${successMessage}"></p>
+    <p th:if="${errorMessage}" class="message error" th:text="${errorMessage}"></p>
+</div>
+</body>
+</html>

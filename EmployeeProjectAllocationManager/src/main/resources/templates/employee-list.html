@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Employees')}"></head>
+<body>
+<header th:replace="~{fragments :: navigation}"></header>
+<main class="page-shell">
+    <div th:replace="~{fragments :: flashMessages}"></div>
+    <section class="page-heading">
+        <div>
+            <p class="eyebrow">Directory</p>
+            <h1>Employees</h1>
+            <p class="intro">Manage employee details and keep skills ready for project allocation.</p>
+        </div>
+        <a class="button" th:href="@{/employees/new}">Add employee</a>
+    </section>
+
+    <section class="section-block import-panel" aria-labelledby="import-title">
+        <div>
+            <h2 id="import-title">Import from Excel</h2>
+            <p>Upload an .xlsx file with Name, Email, Designation, and Skills columns.</p>
+        </div>
+        <form th:action="@{/employees/import}" method="post" enctype="multipart/form-data" class="inline-form">
+            <label class="visually-hidden" for="employee-file">Excel workbook</label>
+            <input id="employee-file" type="file" name="file" accept=".xlsx" required>
+            <button class="button button-secondary" type="submit">Upload file</button>
+        </form>
+    </section>
+
+    <section class="section-block">
+        <div class="section-title-row">
+            <h2>Employee list</h2>
+            <span class="subtle" th:text="${employees.size()} + ' employees'"></span>
+        </div>
+        <div class="table-wrap" th:if="${!employees.isEmpty()}">
+            <table>
+                <thead>
+                <tr><th>Name</th><th>Email</th><th>Designation</th><th>Skills</th><th>Actions</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="employee : ${employees}">
+                    <td class="strong" th:text="${employee.name}"></td>
+                    <td th:text="${employee.email}"></td>
+                    <td th:text="${employee.designation}"></td>
+                    <td th:text="${employee.skills}"></td>
+                    <td class="actions">
+                        <a class="text-link" th:href="@{/employees/{id}/edit(id=${employee.id})}">Edit</a>
+                        <form th:action="@{/employees/{id}/delete(id=${employee.id})}" method="post" class="inline-form">
+                            <button class="text-button danger-text" type="submit">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="empty-state" th:if="${employees.isEmpty()}">No employees yet. Add an employee or import an Excel workbook to get started.</p>
+    </section>
+</main>
+</body>
+</html>

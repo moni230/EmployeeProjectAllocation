@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Projects')}"></head>
+<body>
+<header th:replace="~{fragments :: navigation}"></header>
+<main class="page-shell">
+    <div th:replace="~{fragments :: flashMessages}"></div>
+    <section class="page-heading">
+        <div>
+            <p class="eyebrow">Project catalog</p>
+            <h1>Projects</h1>
+            <p class="intro">Keep project skill requirements visible while allocating employees.</p>
+        </div>
+        <a class="button" th:href="@{/projects/new}">Add project</a>
+    </section>
+    <section class="section-block">
+        <div class="section-title-row">
+            <h2>Project list</h2>
+            <span class="subtle" th:text="${projects.size()} + ' projects'"></span>
+        </div>
+        <div class="table-wrap" th:if="${!projects.isEmpty()}">
+            <table>
+                <thead><tr><th>Project name</th><th>Required skills</th><th>Actions</th></tr></thead>
+                <tbody>
+                <tr th:each="project : ${projects}">
+                    <td class="strong" th:text="${project.projectName}"></td>
+                    <td th:text="${project.requiredSkills}"></td>
+                    <td class="actions">
+                        <a class="text-link" th:href="@{/projects/{id}/edit(id=${project.id})}">Edit</a>
+                        <form th:action="@{/projects/{id}/delete(id=${project.id})}" method="post" class="inline-form">
+                            <button class="text-button danger-text" type="submit">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="empty-state" th:if="${projects.isEmpty()}">No projects yet. Add a project to start assigning employees.</p>
+    </section>
+</main>
+</body>
+</html>

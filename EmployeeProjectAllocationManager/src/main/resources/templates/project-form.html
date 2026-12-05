@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(${pageTitle})}"></head>
+<body>
+<header th:replace="~{fragments :: navigation}"></header>
+<main class="page-shell narrow-shell">
+    <div th:replace="~{fragments :: flashMessages}"></div>
+    <a class="back-link" th:href="@{/projects}">← Back to projects</a>
+    <section class="form-section">
+        <p class="eyebrow">Project catalog</p>
+        <h1 th:text="${pageTitle}">Add project</h1>
+        <form th:action="@{/projects/save}" th:object="${project}" method="post" class="stacked-form">
+            <input type="hidden" th:field="*{id}">
+            <label for="projectName">Project name</label>
+            <input id="projectName" type="text" th:field="*{projectName}" required>
+            <small class="field-error" th:if="${#fields.hasErrors('projectName')}" th:errors="*{projectName}"></small>
+
+            <label for="requiredSkills">Required skills</label>
+            <input id="requiredSkills" type="text" th:field="*{requiredSkills}" placeholder="Java, Spring Boot, Kafka" required>
+            <small class="help-text">These requirements are shown for reference; employee search uses the skill you enter.</small>
+            <small class="field-error" th:if="${#fields.hasErrors('requiredSkills')}" th:errors="*{requiredSkills}"></small>
+
+            <div class="form-actions">
+                <button class="button" type="submit">Save project</button>
+                <a class="button button-light" th:href="@{/projects}">Cancel</a>
+            </div>
+        </form>
+    </section>
+</main>
+</body>
+</html>
